@@ -19,13 +19,13 @@ end
 
 function windower.init_required_buffers()
 	windower.bufListBufHandle = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_option(windower.bufListBuf, "buftype", "nofile")
+	vim.api.nvim_buf_set_option(windower.bufListBufHandle, "buftype", "nofile")
 	vim.api.nvim_buf_set_option(windower.bufListBufHandle, "modifiable", false)
 end
 
 function windower.create_buffer_list_window()
 	local windowInfo = get_full_window_dimensions()
-	windower.searchResultsWindowHandle = vim.api.nvim_open_win(windower.bufListBufHandle, false, {
+	windower.bufListWindowHandle = vim.api.nvim_open_win(windower.bufListBufHandle, false, {
 		relative = "editor",
 		row = math.floor((windowInfo.height - 52) / 2),
 		col = math.floor((windowInfo.width - 100) / 2),
@@ -38,10 +38,10 @@ function windower.create_buffer_list_window()
 end
 
 function windower.close_and_cleanup()
+	vim.api.nvim_win_close(windower.bufListWindowHandle, true)
+	windower.bufListWindowHandle = nil
 	vim.api.nvim_buf_delete(windower.bufListBufHandle, { force = true })
 	windower.bufListBufHandle = nil
-	vim.api.nvim_win_close(windower.searchResultsWindowHandle, true)
-	windower.searchResultsWindowHandle = nil
 end
 
 return windower
