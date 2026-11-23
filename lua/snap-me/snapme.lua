@@ -9,10 +9,10 @@ function snapme.open_snap_menu()
 	windower.init_required_buffers()
 	state.build_buffer_list()
 	state.init_required_data()
-	renderer.render_lines(windower.bufListBufHandle, state.buffer_list)
-	renderer.highlight_current_idx(windower.bufListBufHandle, state.current_selected_idx)
 	windower.create_buffer_list_window()
 	vim.api.nvim_set_current_win(windower.bufListWindowHandle)
+	renderer.render_lines(windower.bufListBufHandle, state.buffer_list)
+	renderer.highlight_current_idx(windower.bufListBufHandle, state.current_selected_idx)
 
 	keybindings.map_keys(windower.bufListBufHandle, {
 		close = snapme.close,
