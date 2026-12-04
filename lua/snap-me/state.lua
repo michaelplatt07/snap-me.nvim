@@ -3,6 +3,78 @@ local state = {
 	current_selected_idx = nil,
 }
 
+local function fuzzy_path_score(query, path)
+	query = query:lower()
+	path = path:lower()
+
+	local last = path:match("([^/]+)$") or path
+	local score = 0
+
+	-- Rule 1: exact substring in last segment
+	if last:find(query, 1, true) then
+		score = score + 1
+	end
+
+	-- Rule 2: fuzzy match in last segment
+	do
+		local pos = 0
+		local ok = true
+		for c in query:gmatch(".") do
+			local s, e = last:find(c, pos + 1, true)
+			if not s then
+				ok = false
+				break
+			end
+			pos = e
+		end
+		if ok then
+			score = score + 1
+		end
+	end
+
+	-- Rule 3: fuzzy match anywhere
+	do
+		local pos = 0
+		local ok = true
+		for c in query:gmatch(".") do
+			local s, e = path:find(c, pos + 1, true)
+			if not s then
+				ok = false
+				break
+			end
+			pos = e
+		end
+		if ok then
+			score = score + 1
+		end
+	end
+
+	return score
+end
+
+local function fuzzy_substr(query, items)
+	local results = {}
+	query = query:lower()
+	for _, item in ipairs(items) do
+		local score = fuzzy_path_score(query, item.bufName)
+		if score > 0 then
+			table.insert(results, { item = item, score = score })
+		end
+	end
+
+	if #results > 0 then
+		table.sort(results, function(a, b)
+			return a.score > b.score
+		end)
+	end
+
+	return results
+end
+
+function state.search_buffers(search_term)
+	return fuzzy_substr(search_term, state.buffer_list)
+end
+
 function state.build_buffer_list()
 	local buffs = vim.api.nvim_list_bufs()
 	for _, buf in ipairs(buffs) do
